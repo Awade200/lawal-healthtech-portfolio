@@ -1,0 +1,5 @@
+.audited-screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0}.audited-wide{grid-column:1/-1}.audited-screens .evidence-shot img{max-height:540px;object-fit:contain;background:#fff}.audited-links{display:flex;flex-wrap:wrap;gap:9px 18px}.audited-links a{color:inherit}
+.catalogue-flow{margin:10px 0 0}.catalogue-flow summary{cursor:pointer;padding:8px 0;font-size:.86rem}
+.case-evidence-summary{border-bottom:1px solid var(--rule);padding:clamp(22px,4vw,48px) 0}.case-evidence-summary h2{font:400 clamp(1.75rem,4vw,3rem)/1 Georgia,serif;letter-spacing:-.035em;margin:8px 0 16px}
+.case-evidence-summary dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}.case-evidence-summary dl>div{background:#202f24;border:1px solid var(--rule);padding:13px 15px}.case-evidence-summary dt{font-size:.90rem;font-weight:680;color:#f6e8cb}.case-evidence-summary dd{margin:6px 0 0;color:var(--muted);font-size:.82rem;max-width:55ch}
+@media(max-width:650px){.audited-screens,.case-evidence-summary dl{grid-template-columns:1fr}}
