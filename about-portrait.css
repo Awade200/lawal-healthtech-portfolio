@@ -1,0 +1,4 @@
+.about-portrait{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,29%);gap:clamp(24px,5vw,84px);align-items:center}
+.about-photo{margin:clamp(32px,5vw,82px) 0 24px;width:100%;max-width:320px;justify-self:end}
+.about-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid rgba(245,209,160,.2)}
+@media(max-width:690px){.about-portrait{grid-template-columns:1fr;gap:0}.about-portrait .inside-intro{padding-bottom:24px}.about-photo{margin:0 0 28px;max-width:230px;justify-self:start}}
