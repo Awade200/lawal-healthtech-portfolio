@@ -52,3 +52,5 @@
 @media(max-width:1050px){.work-gallery .case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:595px){.work-gallery .case-grid{grid-template-columns:1fr}.gallery-lead{display:block}.gallery-lead>p{margin:8px 0 0;font-size:.81rem}.cover-copy{min-height:170px}.cover-art{aspect-ratio:1.6}.work-gallery .filter-row{gap:7px}.work-gallery .filters button{min-height:43px}}
 @media(prefers-reduced-motion:reduce){.cover-card .story-link,.device{transition:none}.cover-card .story-link:is(:hover,:focus-visible){transform:none}}
+.cover-saffron-social-care .device-display{background:#281437}.cover-saffron-social-care .device-display img{object-fit:contain;object-position:center center}
+.cover-saffron-social-care .cover-brand img{width:31px;height:17px}
