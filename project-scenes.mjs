@@ -10,6 +10,7 @@ const id=root.dataset.scene,prefs={
 clinic:{colors:['#2d523e','#d1c5a5','#9d835e','#305d4c','#b69153'],notes:['01 / Clinic entrance','02 / Reception desk','03 / The walk-in workflow'],title:'WALK-IN CHECK-IN',name:'SULAWOG CLINIC',label:'Illustrative workflow / No patient data',items:['01  Find or register a visitor','02  Add to the walk-in queue','03  Hand over to the clinic team'],camera:[[-.2,1.8,7.2],[0,1.72,2.4],[.16,1.7,-.45],[-1.28,1.76,-2.62],[.15,1.82,-5.35]],focus:[[0,1.93,-3.0],[-.65,1.8,-4.53],[-1.2,1.65,-4.84],[-1.1,1.73,-5.42],[1.0,1.88,-8.86]]},
 store:{colors:['#32583f','#e3c9a0','#977449','#405f43','#c9a063'],notes:['01 / From the shelf','02 / Pack the order','03 / Checkout handoff'],title:'A CLEARER CHECKOUT',name:'SULAWOG SHOP',label:'Design decision / Flow diagram',items:['01  Browse and add to basket','02  Check the reward and total','03  Continue to Paystack'],camera:[[-.68,1.74,7.1],[.12,1.7,2.2],[1.25,1.66,-.28],[.48,1.74,-3.2],[.76,1.81,-5.39]],focus:[[.46,1.72,-3.1],[1.69,1.67,-4.91],[2.28,1.55,-4.23],[1.5,1.60,-5.6],[1.0,1.88,-8.86]]},
 warehouse:{colors:['#274746','#a79a7f','#655741','#344f48','#d3a273'],notes:['01 / Along the receiving bay','02 / Three contributing batches','03 / One traceable dispatch'],title:'300 KG TEST DISPATCH',name:'KENCHES / WAREHOUSE',label:'Acceptance test / Not a real shipment',items:['SOURCE A  /  100 kg','SOURCE B  /  80 kg','SOURCE C  /  120 kg'],camera:[[-.29,1.95,7.5],[.4,1.9,2.39],[.92,1.70,-.83],[-.20,1.85,-3.7],[.78,1.86,-5.55]],focus:[[1.24,2.3,-4.3],[2.22,1.2,-4.4],[2.13,1.02,-4.48],[.2,1.5,-7.5],[1.0,1.88,-8.86]]},
+'saffron-care':{colors:['#403b59','#d7c8c0','#746c80','#5e626f','#c4a497'],notes:['01 / Enter the welcome space','02 / The support offer','03 / The public website'],title:'SAFFRON SOCIAL CARE',name:'SAFFRON / SOCIAL CARE',label:'Public website capture',items:['Family support','Social care services','Find out how to get in touch'],camera:[[-.85,1.77,7.21],[.35,1.73,2.38],[.98,1.65,-.42],[-.83,1.73,-3.35],[.75,1.83,-5.45]],focus:[[.12,1.8,-3.8],[-1.42,1.8,-4.45],[-2.65,1.55,-4.9],[-.72,1.7,-7.3],[1.0,1.88,-8.86]]},
 saffron:{colors:['#6d4a2d','#e2c6a9','#9b6d49','#944d30','#eda04e'],notes:['01 / Enter the exhibit','02 / Mission and programmes','03 / The public website'],title:'SAFFRON SDGF',name:'SAFFRON / PUBLIC WEBSITE',label:'Public website capture',items:['Safety · Dignity · Education','See the programmes','Find a way to get involved'],camera:[[-.60,1.73,7.3],[.03,1.68,2.68],[.82,1.65,-.45],[-1.12,1.75,-3.25],[.73,1.80,-5.47]],focus:[[.2,1.75,-4.1],[-1.2,1.8,-4.5],[-2.63,1.38,-4.62],[-.8,1.95,-7.62],[1.0,1.88,-8.86]]}
 };const p=prefs[id];if(!p)throw new Error('No matching scene');
 const [deep,cream,floorTone,accent,brass]=p.colors;
@@ -72,8 +73,8 @@ if(id==='warehouse'){
  box(-2.48,.21,-3.43,2.15,.42,1.66,metal);box(-2.48,.449,-3.43,2.05,.09,1.54,shadow);
  framed(-2.63,1.38,-4.36,1.38,.69,'SCALE','Receiving bay',[],deep,'#fff4d6');
 }
-if(id==='saffron'){
- for(const [x,y,z,w,h,title,strap] of [[-2.95,1.84,-3.26,1.73,2.34,'SAFETY','01 / People'],[-2.69,1.91,-5.02,1.74,2.40,'DIGNITY','02 / Families'],[-2.38,1.93,-6.82,1.74,2.31,'EDUCATION','03 / Programmes']]){
+if(id==='saffron'||id==='saffron-care'){
+ for(const [x,y,z,w,h,title,strap] of [[-2.95,1.84,-3.26,1.73,2.34,id==='saffron-care'?'FAMILIES':'SAFETY','01 / People'],[-2.69,1.91,-5.02,1.74,2.40,id==='saffron-care'?'SUPPORT':'DIGNITY','02 / Services'],[-2.38,1.93,-6.82,1.74,2.31,id==='saffron-care'?'CONTACT':'EDUCATION','03 / Next steps']]){
  for(const i of [-.67,.67])box(x+i,.73,z,.06,1.47,.10,metal);
  framed(x,y,z,w,h,title,strap,[],cream,'#63371d');box(x,y-h*.28,z+.092,w*.72,.20,.03,color);
  }
@@ -82,7 +83,7 @@ if(id==='saffron'){
 }
 const f=framed(1,1.88,-8.86,3.77,2.34,p.title,p.label,p.items,cream,deep);
 box(1,.34,-8.87,.15,.53,.12,metal);box(1,.081,-8.74,.94,.13,.57,shadow);
-if(id==='saffron')new T.TextureLoader().load(new URL('assets/saffron-home.webp',import.meta.url).href,t=>{t.colorSpace=T.SRGBColorSpace;f.material.map=t;f.material.needsUpdate=true;schedule();},undefined,()=>{});
+if(id==='saffron'||id==='saffron-care')new T.TextureLoader().load(new URL(id==='saffron-care'?'assets/saffron-care-home.webp':'assets/saffron-home.webp',import.meta.url).href,t=>{t.colorSpace=T.SRGBColorSpace;f.material.map=t;f.material.needsUpdate=true;schedule();},undefined,()=>{});
 const path=new T.CatmullRomCurve3(p.camera.map(a=>v(...a))), target=new T.CatmullRomCurve3(p.focus.map(a=>v(...a)));
 let busy=false,lost=false,prevW=0,prevH=0,prevD=0,last=-1,pressure=0,quality=1,lastAt=0,priorT=-1;
 const clamp=t=>Math.max(0,Math.min(1,t));
