@@ -1,13 +1,24 @@
 const root=document.querySelector('.studio-track'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let startPromise;
-function begin(){if(!root||reduced.matches||startPromise)return;startPromise=import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js').then(T=>build(T)).catch(()=>{});}
+let startPromise, requested=false;
+const connection=navigator.connection, lite=Boolean(connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType||'') || (navigator.deviceMemory && navigator.deviceMemory<3));
+function begin(){
+ if(!root||reduced.matches||startPromise||lite||requested)return;
+ requested=true;
+ const load=()=>{requested=false;if(reduced.matches||startPromise||root.getBoundingClientRect().bottom<0||window.scrollY>root.offsetTop+Math.min(innerHeight*.30,230))return;
+ startPromise=import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js').then(T=>build(T)).catch(()=>{});};
+ // Paint the real gallery fallback first; the camera code is not a render blocker.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:450});else setTimeout(load,45);
+ }));
+}
 begin();reduced.addEventListener('change',begin);
 function build(T){
 const film=root.querySelector('.case-film'), holder=root.querySelector('.studio-canvas'), badge=film.querySelector('.studio-beat');
 let r;try{r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});}catch{return;}
 const world=new T.Scene();world.background=new T.Color('#21171a');world.fog=new T.FogExp2('#251615',.026);
 const cam=new T.PerspectiveCamera(45,1,.045,48);
-r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.46;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const small=matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.46;r.shadowMap.enabled=!small;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=!small;r.shadowMap.type=T.PCFSoftShadowMap;
 r.domElement.setAttribute('aria-hidden','true');holder.append(r.domElement);
 const v=(x,y,z)=>new T.Vector3(x,y,z), std=(color,roughness=.7,metalness=0,extra={})=>new T.MeshStandardMaterial({color,roughness,metalness,...extra});
 let seed=4187;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
@@ -22,7 +33,7 @@ const box=(x,y,z,w,h,d,m,cast=true)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,cast)
 const cyl=(x,y,z,rt,rb,h,m,n=24)=>mesh(new T.CylinderGeometry(rt,rb,h,n),m,x,y,z);
 const orb=(x,y,z,rr,m,sh=true)=>mesh(new T.SphereGeometry(rr,16,10),m,x,y,z,sh);
 function line(x1,y1,z1,x2,y2,z2,width,m){const a=v(x1,y1,z1),b=v(x2,y2,z2),o=cyl(0,0,0,width,width,a.distanceTo(b),m,12);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(v(0,1,0),b.sub(a).normalize());return o;}
-function light(x,y,z,to,power,col,angle,shadowed=false){const a=new T.SpotLight(col,power,21,angle,.56,1.25);a.position.set(x,y,z);a.target.position.set(...to);a.castShadow=shadowed;if(shadowed){a.shadow.mapSize.set(1024,1024);a.shadow.bias=-.0002;a.shadow.normalBias=.023;}world.add(a,a.target);return a;}
+function light(x,y,z,to,power,col,angle,shadowed=false){const a=new T.SpotLight(col,power,21,angle,.56,1.25);a.position.set(x,y,z);a.target.position.set(...to);a.castShadow=shadowed&&!small;if(a.castShadow){a.shadow.mapSize.set(1024,1024);a.shadow.bias=-.0002;a.shadow.normalBias=.023;}world.add(a,a.target);return a;}
 light(-2,4.6,-2.8,[-2.65,.85,-4.65],49,'#ffd7af',.70,true);
 light(3.2,4.4,-5.7,[1.34,1.65,-8.7],50,'#ffe2ca',.68,true);
 light(.3,4.2,3.8,[0,1.6,1.7],43,'#ffb485',.61);
@@ -60,24 +71,43 @@ plant(3.48,-7.48,1.5);plant(-4.66,-3.12,1.05);
 const sx=1.23, sy=1.84, sz=-8.88, sw=3.62, sh=2.53;
 box(sx,sy,sz,sw+.19,sh+.18,.115,screenBody);box(sx,sy,sz+.071,sw+.08,sh+.08,.028,bronze);
 const screen=new T.MeshBasicMaterial({color:'#f9e1d4',toneMapped:false});
+// Consolidate identical static props into one draw call per geometry/material.
+const groups=new Map();
+for(const o of world.children){
+ if(!o.isMesh||o.material===screen||!o.geometry.parameters||!['BoxGeometry','CylinderGeometry','SphereGeometry'].includes(o.geometry.type))continue;
+ const key=o.geometry.type+JSON.stringify(o.geometry.parameters)+'/'+o.material.id+'/'+o.castShadow;
+ if(!groups.has(key))groups.set(key,[]);
+ groups.get(key).push(o);
+}
+for(const list of groups.values()){
+ if(list.length<3)continue;
+ const first=list[0], batch=new T.InstancedMesh(first.geometry,first.material,list.length);batch.castShadow=first.castShadow;batch.receiveShadow=true;
+ list.forEach((o,i)=>{o.updateMatrix();batch.setMatrixAt(i,o.matrix);world.remove(o);if(i)o.geometry.dispose();});batch.computeBoundingSphere();world.add(batch);
+}
 const loader=new T.TextureLoader();loader.load(new URL('assets/tee-gallery.webp',import.meta.url).href,tex=>{tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy());screen.color.set('#ffffff');screen.map=tex;screen.needsUpdate=true;schedule();},undefined,()=>{});
 mesh(new T.PlaneGeometry(sw,sh),screen,sx,sy,sz+.094,false);
 box(sx,.48,sz+.045,.175,.42,.12,bronze);box(sx,.220,sz+.045,1.17,.12,.42,screenBody);
 const cp=new T.CatmullRomCurve3([v(-.20,1.64,6.1),v(.05,1.69,3.15),v(.21,1.67,1.41),v(-.34,1.77,-1.26),v(-.54,1.76,-3.18),v(.45,1.69,-5.34),v(1.16,1.82,-6.66)]);
 const target=new T.CatmullRomCurve3([v(.16,1.91,-3.6),v(.25,1.94,-4.25),v(-.62,1.96,-4.95),v(-2.34,1.83,-5.10),v(-2.01,1.71,-5.28),v(.79,1.81,-8.63),v(1.23,1.84,-8.79)]);
-let pending=false, lost=false, lastBeat=-1;const limit=t=>Math.max(0,Math.min(1,t));
+let pending=false, lost=false, lastBeat=-1, prevW=0, prevH=0, prevDpr=0, pressure=0, adapt=1, prevTick=0, prevProgress=-1;const limit=t=>Math.max(0,Math.min(1,t));
 function reset(){document.body.classList.remove('studio-ready');}
 function update(){pending=false;if(lost||reduced.matches){reset();return;}
 document.body.classList.add('studio-ready');
 const b=film.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;
 const size=holder.getBoundingClientRect();if(!size.width||!size.height)return;
 const t=limit(-root.getBoundingClientRect().top/Math.max(1,root.offsetHeight-film.offsetHeight));const k=t*t*(3-2*t);
+const now=performance.now(),frameGap=now-prevTick,moving=t!==prevProgress;prevTick=now;prevProgress=t;
+if(small&&moving&&frameGap<200){pressure=frameGap>40?pressure+1:Math.max(0,pressure-1);if(pressure>4){adapt=Math.max(.68,adapt-.15);pressure=0;}}
+
 cam.aspect=size.width/size.height;const isPhone=cam.aspect<.82;cam.fov=isPhone?61:45;cam.updateProjectionMatrix();cam.position.copy(cp.getPoint(k));if(isPhone&&t>.68)cam.position.z+=(t-.68)*3.2;cam.lookAt(target.getPoint(k));
-r.setPixelRatio(Math.min(devicePixelRatio||1,isPhone?1.15:1.55));r.setSize(size.width,size.height,false);r.render(world,cam);
+const pixelRatio=Math.min(devicePixelRatio||1,small?1:1.45)*adapt;
+if(pixelsChanged(size.width,size.height,pixelRatio)){r.setPixelRatio(pixelRatio);r.setSize(size.width,size.height,false);prevW=size.width;prevH=size.height;prevDpr=pixelRatio;}
+r.render(world,cam);
 film.style.setProperty('--film-progress',t.toFixed(3));film.style.setProperty('--studio-copy',String(1-limit((t-.10)/.35)));film.style.setProperty('--studio-dim',String(.76-.56*limit((t-.08)/.38)));
 film.dataset.studioProgress=t.toFixed(3);const n=t<.30?0:t<.74?1:2;if(n!==lastBeat){lastBeat=n;badge.textContent=['01 / Enter the studio','02 / The makeup station','03 / The public gallery'][n];}
 }
+function pixelsChanged(w,h,d){return w!==prevW||h!==prevH||d!==prevDpr;}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
-r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;reset()});r.domElement.addEventListener('webglcontextrestored',()=>{lost=false;schedule()});
+r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;reset()});r.domElement.addEventListener('webglcontextrestored',()=>{lost=false;r.shadowMap.needsUpdate=!small;schedule()});
 addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});reduced.addEventListener('change',schedule);schedule();
 }
