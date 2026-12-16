@@ -1,0 +1,2 @@
+:root{color-scheme:dark;--paper:#121913;--paper-dark:#1b281d;--white:#f0e9d7;--ink:#f0e9d7;--muted:#c9c4ae;--accent:#e3ba80;--line:#eee0bc3b;--green:#f0d7b6;--soft:#273a2c}
+body{background:var(--paper);color:var(--ink)}.site-head{background:#121913}.site-foot{background:#17251b;color:var(--ink)}.skip{background:#121913;color:var(--ink)}.case-intro p,.case-body p,figcaption{color:var(--muted)}.case-intro{border-color:var(--line)}.case-body details,.case-body aside{border-color:var(--line)}

@@ -10,3 +10,10 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.plate{will-change:auto;transform:none!important}}
 .bridge{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.opening-track{height:142svh}.opening{position:sticky;top:0}}
+.studio{background-image:url('assets/cinema-studio.webp');background-position:center 55%}
+.opening .hero h1{font-size:clamp(3.2rem,8.35vw,8.7rem);max-width:14ch;text-wrap:initial}
+.public-work{padding-bottom:clamp(65px,9vw,140px)}
+.public-work h2,.inside-intro h1{font:400 clamp(2.6rem,6.1vw,6.9rem)/.97 var(--serif);letter-spacing:-.064em;margin:.22em 0 .50em}
+.range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.range-tile{background:#1b281d;border:1px solid var(--rule);padding:clamp(21px,4vw,47px);scroll-margin-top:20px}.range-tile h3,.range-tile h2{font:400 clamp(1.7rem,3.8vw,3.4rem)/1.04 var(--serif);letter-spacing:-.045em;margin:.23em 0 .4em}.range-tile>p:not(.kicker){color:var(--muted);max-width:46ch}
+.inside .top{position:relative}.inside-intro{padding:clamp(55px,10vw,130px) 0 42px}.inside-intro h1{margin-bottom:.28em}.inside-intro em{font-weight:400;color:#f5d1a0}.inside-intro>p:not(.kicker){color:var(--muted);max-width:49ch}.work-index{padding-bottom:clamp(60px,10vw,130px)}
+@media(max-width:700px){.range-grid{grid-template-columns:1fr}.opening .hero h1{font-size:clamp(2.95rem,11.4vw,6rem)}}
