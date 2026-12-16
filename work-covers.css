@@ -54,3 +54,9 @@
 @media(prefers-reduced-motion:reduce){.cover-card .story-link,.device{transition:none}.cover-card .story-link:is(:hover,:focus-visible){transform:none}}
 .cover-saffron-social-care .device-display{background:#281437}.cover-saffron-social-care .device-display img{object-fit:contain;object-position:center center}
 .cover-saffron-social-care .cover-brand img{width:31px;height:17px}
+.cover-rccg{--cover-image:radial-gradient(ellipse at 54% 14%,#b59c79,#837352 39%,#303128 83%);background:#493e30}
+.cover-crystal{--cover-image:radial-gradient(ellipse at 75% 25%,#bd5149,#7e2929 37%,#281c1d 82%);background:#4b2929}
+.cover-timefm{--cover-image:linear-gradient(121deg,#2b2324 0%,#412322 50%,#a52420 73%,#4c1719);background:#442123}
+.cover-rccg .device{transform:perspective(600px) rotateY(-10deg) rotateZ(4deg) translateY(4%)}
+.cover-crystal .device{transform:perspective(600px) rotateY(13deg) rotateZ(-5deg) translateY(8%)}
+.cover-timefm .device{transform:perspective(550px) rotateY(-10deg) rotateZ(3deg) translateY(7%)}
