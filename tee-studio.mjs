@@ -1,17 +1,20 @@
 const root=document.querySelector('.studio-track'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const enable=root?.querySelector('.studio-enable'), status=root?.querySelector('.studio-status');
+const mobile=matchMedia('(max-width: 700px), (pointer: coarse)'), connection=navigator.connection;
+const lite=Boolean(connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType||'') || (navigator.deviceMemory && navigator.deviceMemory<3));
 let startPromise, requested=false;
-const connection=navigator.connection, lite=Boolean(connection?.saveData || /^(slow-2g|2g)$/.test(connection?.effectiveType||'') || (navigator.deviceMemory && navigator.deviceMemory<3));
-function begin(){
- if(!root||reduced.matches||startPromise||lite||requested)return;
- requested=true;
- const load=()=>{requested=false;if(reduced.matches||startPromise||root.getBoundingClientRect().bottom<0||window.scrollY>root.offsetTop+Math.min(innerHeight*.30,230))return;
- startPromise=import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js').then(T=>build(T)).catch(()=>{});};
- // Paint the real gallery fallback first; the camera code is not a render blocker.
+function begin(manual=false){
+ if(!root||reduced.matches||startPromise||requested||(!manual&&(mobile.matches||lite)))return;
+ requested=true;if(manual&&enable){enable.disabled=true;enable.textContent='Loading 3D…';}
+ const load=()=>{requested=false;if(reduced.matches||startPromise||(!manual&&(root.getBoundingClientRect().bottom<0||window.scrollY>root.offsetTop+Math.min(innerHeight*.30,230))))return;
+ startPromise=import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js').then(T=>{if(!build(T))throw new Error('No WebGL');if(enable)enable.hidden=true;}).catch(()=>{if(enable){enable.hidden=true;status.textContent='3D is unavailable on this device. The full case study is still below.';}});
+ };
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:450});else setTimeout(load,45);
+    if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:390});else setTimeout(load,45);
  }));
 }
-begin();reduced.addEventListener('change',begin);
+function setup(){if(enable&&!startPromise)enable.hidden=reduced.matches||(!mobile.matches&&!lite);if(!mobile.matches&&!lite)begin();}
+enable?.addEventListener('click',()=>begin(true));setup();reduced.addEventListener('change',setup);
 function build(T){
 const film=root.querySelector('.case-film'), holder=root.querySelector('.studio-canvas'), badge=film.querySelector('.studio-beat');
 let r;try{r=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});}catch{return;}
@@ -109,5 +112,5 @@ film.dataset.studioProgress=t.toFixed(3);const n=t<.30?0:t<.74?1:2;if(n!==lastBe
 function pixelsChanged(w,h,d){return w!==prevW||h!==prevH||d!==prevDpr;}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(update)}}
 r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;reset()});r.domElement.addEventListener('webglcontextrestored',()=>{lost=false;r.shadowMap.needsUpdate=!small;schedule()});
-addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});reduced.addEventListener('change',schedule);schedule();
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});reduced.addEventListener('change',schedule);schedule();return true;
 }
